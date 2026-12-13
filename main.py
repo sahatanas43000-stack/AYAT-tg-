@@ -63,6 +63,31 @@ def log(event, detail=""):
 
 # ----------------------------------------------------------------- telegram
 
+_RESOLVED = {}
+
+def _norm_ref(v):
+    v = (v or "").strip()
+    for prefix in ("https://t.me/", "http://t.me/", "t.me/"):
+        if v.startswith(prefix):
+            v = v[len(prefix):]
+    v = v.split("/")[0].split("?")[0]
+    if v and not v.lstrip("-").isdigit() and not v.startswith("@"):
+        v = "@" + v
+    return v
+
+def gid(key, env_default=""):
+    """Group id setting; accepts a numeric id, @username or t.me link (resolved via getChat)."""
+    ref = _norm_ref(setting(key, env_default))
+    if not ref or ref.lstrip("-").isdigit():
+        return ref
+    if ref in _RESOLVED:
+        return _RESOLVED[ref]
+    r = tg("getChat", {"chat_id": ref})
+    if r.get("ok"):
+        _RESOLVED[ref] = str(r["result"]["id"])
+        return _RESOLVED[ref]
+    return ""
+
 def tg(method, payload=None, files=None):
     if not BOT_TOKEN:
         return {"ok": False, "description": "BOT_TOKEN is not configured"}
@@ -93,8 +118,8 @@ def _schedule_delete(chat_id, message_id):
 
 def relay_to_store(msg):
     """Main Group -> Store Group."""
-    main_id = setting("main_group_id", MAIN_GROUP_ID)
-    store_id = setting("store_group_id", STORE_GROUP_ID)
+    main_id = gid("main_group_id", MAIN_GROUP_ID)
+    store_id = gid("store_group_id", STORE_GROUP_ID)
     chat_id = str((msg.get("chat") or {}).get("id", ""))
     text = msg.get("text") or ""
     if not (main_id and store_id and chat_id == main_id and text and not text.startswith("/")):
@@ -163,7 +188,7 @@ def edit_result(data):
         log("result_edited", f"store #{data.get('msg_id')} edit mirrored")
 
 def _store_id_int():
-    value = setting("store_group_id", STORE_GROUP_ID).strip()
+    value = gid("store_group_id", STORE_GROUP_ID)
     try:
         return int(value)
     except ValueError:
@@ -281,8 +306,8 @@ def status_payload():
             "errors": one("SELECT COUNT(*) FROM activity WHERE event LIKE '%error%'"),
             "today": one("SELECT COUNT(*) FROM activity WHERE event='relay_sent' AND created_at>?", now - 86400),
         }
-    main_id = setting("main_group_id", MAIN_GROUP_ID)
-    store_id = setting("store_group_id", STORE_GROUP_ID)
+    main_id = gid("main_group_id", MAIN_GROUP_ID)
+    store_id = gid("store_group_id", STORE_GROUP_ID)
     return {
         "now": now, "uptime": now - STARTED_AT, "stats": stats, "events": events,
         "bot": _cached("bot", 30, _bot_info),
@@ -334,7 +359,7 @@ def admin_webhook():
 @APP.route("/admin/test", methods=["POST"])
 @admin_required
 def admin_test():
-    main_id = setting("main_group_id", MAIN_GROUP_ID)
+    main_id = gid("main_group_id", MAIN_GROUP_ID)
     if not main_id:
         return jsonify({"ok": False, "message": "Main Group ID is not set"})
     r = tg("sendMessage", {"chat_id": main_id, "text": f"✅ {BRAND_NAME} test message — the bot can post here."})
@@ -377,8 +402,8 @@ def telegram_webhook():
     if from_user.get("is_bot"):
         return {"ok": True}
     chat_id = str((msg.get("chat") or {}).get("id", ""))
-    store_id = setting("store_group_id", STORE_GROUP_ID)
-    main_id = setting("main_group_id", MAIN_GROUP_ID)
+    store_id = gid("store_group_id", STORE_GROUP_ID)
+    main_id = gid("main_group_id", MAIN_GROUP_ID)
     if chat_id == main_id and "message" in update:
         relay_to_store(msg)
     elif chat_id == store_id and userbot.STATE["status"] != "online":
