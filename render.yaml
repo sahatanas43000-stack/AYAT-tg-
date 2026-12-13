@@ -28,3 +28,11 @@ services:
         value: AYAT
       - key: BRAND_FOOTER
         value: Powered by AYAT
+      - key: STORE_BOT_USERNAME
+        sync: false
+      - key: API_ID
+        sync: false
+      - key: API_HASH
+        sync: false
+      - key: TG_SESSION
+        sync: false

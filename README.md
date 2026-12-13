@@ -43,3 +43,14 @@ Telegram Bot API does not generally deliver messages sent by other bots to your 
 - Implement queue correlation (one request ID per user command).
 - Implement controlled cleanup with a delay and only delete messages created by the workflow.
 - Add rate limits, CSRF protection, secure secret rotation, and an authorized MTProto integration if required.
+
+## Userbot (reads the Store Group bot's replies)
+
+Telegram bots cannot see messages from other bots, so a user account (Telethon) listens to the Store Group.
+
+1. Get `API_ID` and `API_HASH` at https://my.telegram.org (API development tools).
+2. Run locally: `pip install telethon && python make_session.py` and log in with your phone.
+3. Put `API_ID`, `API_HASH` and the printed `TG_SESSION` in the Render **Environment** tab only. Never share or commit them.
+4. Join the Store Group with that account. The panel shows "Userbot: Online" when it works.
+
+Admin panel features: live status, one-click webhook, test message, group ID finder, login lockout (5 failures / 15 min), CSRF protection.
