@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{brand}} Dashboard</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<header><div class="brand"><span class="logo small">A</span><div><b>{{brand}}</b><small>BOT CONTROL CENTER</small></div></div><a href="/logout">Logout</a></header>
+<main><section class="welcome"><div><p class="eyebrow">CONTROL PANEL</p><h1>Welcome to {{brand}}</h1><p>Manage your Telegram relay configuration.</p></div><span class="status">● WEB SERVICE READY</span></section>
+<div class="cards"><article><small>ACTIVITY EVENTS</small><strong>{{total}}</strong><span>Recorded events</span></article><article><small>MAIN GROUP</small><strong>{{'Set' if main_id else '—'}}</strong><span>{{main_id or 'Not configured'}}</span></article><article><small>STORE GROUP</small><strong>{{'Set' if store_id else '—'}}</strong><span>{{store_id or 'Not configured'}}</span></article></div>
+{% with messages=get_flashed_messages() %}{% for m in messages %}<div class="notice">{{m}}</div>{% endfor %}{% endwith %}
+<section class="panel"><h2>System settings</h2><form method="post" action="/settings" class="settings">
+<label>Main Group ID<input name="main_group_id" value="{{main_id}}" placeholder="-1001234567890"></label>
+<label>Store Group ID<input name="store_group_id" value="{{store_id}}" placeholder="-1001234567890"></label>
+<label>Brand footer<input name="brand_footer" value="{{footer}}"></label>
+<label>Auto-delete seconds<input type="number" min="0" max="86400" name="auto_delete_seconds" value="{{auto_delete}}"><small>0 = disabled. Requires delete permissions and a supported cleanup worker.</small></label>
+<button>Save settings</button></form></section>
+<section class="panel"><h2>Recent activity</h2>{% if events %}<div class="events">{% for e in events %}<div><b>{{e['event']}}</b><span>{{e['detail']}}</span><time>{{e['created_at']}}</time></div>{% endfor %}</div>{% else %}<p class="muted">No activity recorded yet.</p>{% endif %}</section>
+<section class="warning"><b>Important Telegram limitation</b><p>Telegram Bot API bots generally cannot read messages sent by other bots. This starter relays user messages to the Store Group, but collecting arbitrary third-party bot replies requires an authorized MTProto user session or that service's API. Do not enter your personal Telegram login code into this panel.</p></section>
+<footer>AYAT · Developed by Anas</footer></main></body></html>

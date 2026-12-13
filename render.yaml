@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: ayat-control-center
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn main:APP --bind 0.0.0.0:$PORT --workers 1
+    plan: free
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: ayatadmin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: BOT_TOKEN
+        sync: false
+      - key: MAIN_GROUP_ID
+        sync: false
+      - key: STORE_GROUP_ID
+        sync: false
+      - key: DATABASE_PATH
+        value: /tmp/ayat.db
+      - key: BRAND_NAME
+        value: AYAT
+      - key: BRAND_FOOTER
+        value: Powered by AYAT
